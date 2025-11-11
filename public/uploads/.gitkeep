@@ -1,0 +1,11 @@
+# Uploads Directory
+
+This directory is used to store uploaded files such as employee photos.
+
+The directory is automatically created when files are uploaded, but this `.gitkeep` file ensures the directory structure is maintained in the repository.
+
+## Security Note
+
+- Uploaded files are not included in the Git repository for security reasons
+- Make sure to set proper file permissions in production
+- Consider using cloud storage for production deployments

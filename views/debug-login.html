@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Test - Debug</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button:disabled {
+            background: #ccc;
+        }
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .debug {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Login Test - Debug Mode</h1>
+    
+    <form id="loginForm">
+        <div class="form-group">
+            <label for="username">Username:</label>
+            <input type="text" id="username" value="admin" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" value="admin123" required>
+        </div>
+        
+        <button type="submit" id="loginBtn">Test Login</button>
+    </form>
+    
+    <div id="message"></div>
+    <div id="debug" class="debug">Ready to test login...</div>
+
+    <h3>Quick Test Credentials:</h3>
+    <ul>
+        <li><strong>Admin:</strong> admin / admin123</li>
+        <li><strong>Terminal:</strong> EMP001 / test123</li>
+    </ul>
+
+    <script>
+        const debugEl = document.getElementById('debug');
+        const messageEl = document.getElementById('message');
+
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            debugEl.textContent += `[${timestamp}] ${message}\n`;
+            console.log(message);
+        }
+
+        function showMessage(text, type) {
+            messageEl.innerHTML = text;
+            messageEl.className = `message ${type}`;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+
+            log(`🚀 Starting login test for user: ${username}`);
+            
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Testing...';
+
+            try {
+                // Step 1: Test API endpoint
+                log('📡 Sending POST request to /api/auth/login');
+                
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                log(`📨 Response status: ${response.status}`);
+                log(`📨 Response headers: ${JSON.stringify(Object.fromEntries(response.headers))}`);
+
+                const data = await response.json();
+                log(`📦 Response data: ${JSON.stringify(data, null, 2)}`);
+
+                if (data.success) {
+                    log('✅ Login successful!');
+                    log(`👤 User type: ${data.user.user_type}`);
+                    log(`🎫 Token received: ${data.token.substring(0, 20)}...`);
+                    
+                    // Step 2: Store token (like the real app does)
+                    localStorage.setItem('authToken', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    log('💾 Token and user data stored in localStorage');
+
+                    // Step 3: Test redirect logic
+                    log('🔄 Testing redirect logic...');
+                    if (data.user.user_type === 'admin') {
+                        log('👑 User is admin - should redirect to /admin');
+                        showMessage(`✅ Login successful! Redirecting to admin dashboard...`, 'success');
+                        setTimeout(() => {
+                            window.location.href = '/admin';
+                        }, 2000);
+                    } else if (data.user.user_type === 'att_only') {
+                        log('👨‍💼 User is terminal user - should redirect to /terminal');
+                        showMessage(`✅ Login successful! Redirecting to terminal...`, 'success');
+                        setTimeout(() => {
+                            window.location.href = '/terminal';
+                        }, 2000);
+                    } else {
+                        log(`❓ Unknown user type: ${data.user.user_type}`);
+                        showMessage(`❓ Unknown user type: ${data.user.user_type}`, 'error');
+                    }
+                } else {
+                    log(`❌ Login failed: ${data.error}`);
+                    showMessage(`❌ Login failed: ${data.error}`, 'error');
+                }
+
+            } catch (error) {
+                log(`💥 Error occurred: ${error.message}`);
+                log(`💥 Error stack: ${error.stack}`);
+                showMessage(`💥 Error: ${error.message}`, 'error');
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Test Login';
+                log('🏁 Login test completed');
+            }
+        });
+
+        log('📋 Debug page loaded successfully');
+        log('🎯 Ready to test login functionality');
+    </script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Terminal</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="terminal-page">
+    <!-- Header -->
+    <header class="terminal-header">
+        <div class="header-content">
+            <h1><i class="fas fa-clock"></i> Attendance Terminal</h1>
+            <div class="header-info">
+                <span id="currentDateTime"></span>
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="terminal-container">
+        <!-- Left Panel - Employee Actions -->
+        <div class="left-panel">
+            <div class="employee-section">
+                <h2><i class="fas fa-user"></i> Employee Check-in/Out</h2>
+                
+                <!-- Authentication Method Selection -->
+                <div class="auth-methods">
+                    <button class="auth-btn active" data-method="manual">
+                        <i class="fas fa-keyboard"></i> Manual Entry
+                    </button>
+                    <button class="auth-btn" data-method="fingerprint">
+                        <i class="fas fa-fingerprint"></i> Fingerprint
+                    </button>
+                    <button class="auth-btn" data-method="face">
+                        <i class="fas fa-camera"></i> Face Detection
+                    </button>
+                </div>
+
+                <!-- Manual Entry Form -->
+                <div id="manualAuth" class="auth-panel active">
+                    <div class="form-group">
+                        <label for="empCode">Employee Code:</label>
+                        <input type="text" id="empCode" placeholder="Enter employee code" autofocus>
+                    </div>
+                </div>
+
+                <!-- Fingerprint Panel -->
+                <div id="fingerprintAuth" class="auth-panel">
+                    <div class="fingerprint-scanner">
+                        <i class="fas fa-fingerprint scanner-icon"></i>
+                        <p>Place finger on scanner</p>
+                        <div class="scanner-status">Ready</div>
+                    </div>
+                </div>
+
+                <!-- Face Detection Panel -->
+                <div id="faceAuth" class="auth-panel">
+                    <div class="face-detection">
+                        <video id="faceVideo" autoplay muted></video>
+                        <canvas id="faceCanvas"></canvas>
+                        <div class="face-status">Position your face in the camera</div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button id="checkinBtn" class="action-btn checkin">
+                        <i class="fas fa-sign-in-alt"></i> Check In
+                    </button>
+                    <button id="checkoutBtn" class="action-btn checkout">
+                        <i class="fas fa-sign-out-alt"></i> Check Out
+                    </button>
+                </div>
+            </div>
+
+            <!-- Current Employee Status -->
+            <div id="currentEmployee" class="current-employee hidden">
+                <h3>Current Employee</h3>
+                <div class="employee-card">
+                    <div class="employee-photo">
+                        <img id="employeePhoto" src="/images/default-avatar.png" alt="Employee Photo">
+                    </div>
+                    <div class="employee-info">
+                        <h4 id="employeeName"></h4>
+                        <p id="employeeDept"></p>
+                        <div class="status-badge" id="employeeStatus"></div>
+                        <div class="work-time">
+                            <i class="fas fa-clock"></i>
+                            <span id="workingTime">0h 0m</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel - Activities & Status -->
+        <div class="right-panel">
+            <!-- Today's Activities -->
+            <div class="activities-section">
+                <h2><i class="fas fa-list"></i> Today's Activities (Last 10)</h2>
+                <div id="activitiesList" class="activities-list">
+                    <!-- Activities will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Current Status Board -->
+            <div class="status-section">
+                <h2><i class="fas fa-users"></i> Employee Status Board</h2>
+                <div id="statusBoard" class="status-board">
+                    <!-- Employee status will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Reason Modal -->
+    <div id="checkoutModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-question-circle"></i> Checkout Reason</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Please select reason for checkout:</p>
+                <div class="reason-options">
+                    <button class="reason-btn" data-reason="1">
+                        <i class="fas fa-utensils"></i> Lunch
+                    </button>
+                    <button class="reason-btn" data-reason="2">
+                        <i class="fas fa-coffee"></i> Tea
+                    </button>
+                    <button class="reason-btn" data-reason="3">
+                        <i class="fas fa-user"></i> Personal Work
+                    </button>
+                    <button class="reason-btn" data-reason="4">
+                        <i class="fas fa-briefcase"></i> Office Work
+                    </button>
+                    <button class="reason-btn" data-reason="5">
+                        <i class="fas fa-clock"></i> Half Day
+                    </button>
+                    <button class="reason-btn duty-off" data-reason="6">
+                        <i class="fas fa-home"></i> Duty Off
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Message -->
+    <div id="messageToast" class="toast hidden">
+        <div class="toast-content">
+            <i class="toast-icon"></i>
+            <span class="toast-message"></span>
+        </div>
+    </div>
+
+    <!-- Loading overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p>Processing...</p>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/terminal.js"></script>
+    <script src="/js/biometric.js"></script>
+</body>
+</html>

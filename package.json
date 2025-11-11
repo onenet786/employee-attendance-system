@@ -1,0 +1,56 @@
+{
+  "name": "employee-attendance-payroll-system",
+  "version": "1.0.0",
+  "description": "Employee Attendance and Payroll Management System with biometric support",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "test": "jest",
+    "test-db": "node test-db-connection.js",
+    "setup-users": "node create-test-users.js && node fix-admin-password.js",
+    "setup": "npm install && npm run test-db && npm run setup-users"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.7.4",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-rate-limit": "^6.10.0",
+    "express-validator": "^7.0.1",
+    "helmet": "^7.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "moment": "^2.29.4",
+    "mssql": "^12.1.0",
+    "multer": "^1.4.5-lts.1",
+    "socket.io": "^4.7.2"
+  },
+  "devDependencies": {
+    "jest": "^29.6.2",
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [
+    "attendance",
+    "payroll",
+    "biometric",
+    "fingerprint", 
+    "face-detection",
+    "employee-management",
+    "nodejs",
+    "express",
+    "sql-server",
+    "jwt",
+    "attendance-system"
+  ],
+  "author": "Your Name <your.email@example.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR_USERNAME/employee-attendance-system.git"
+  },
+  "homepage": "https://github.com/YOUR_USERNAME/employee-attendance-system#readme",
+  "bugs": {
+    "url": "https://github.com/YOUR_USERNAME/employee-attendance-system/issues"
+  }
+}
